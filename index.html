@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IG 互追比對工具</title>
+<style>
+  :root{
+    --ig:linear-gradient(135deg,#feda75 0%,#fa7e1e 25%,#d62976 55%,#962fbf 78%,#4f5bd5 100%);
+    --txt:#f0f1f4; --sub:#9aa1ad; --line:rgba(255,255,255,.09);
+    --glass:rgba(255,255,255,.045); --glass2:rgba(255,255,255,.07);
+    --pink:#e1306c; --blue:#4f9bf0; --accent:var(--pink);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;color:var(--txt);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft JhengHei","PingFang TC",sans-serif;
+    background:
+      radial-gradient(900px 620px at 10% -10%, rgba(225,48,108,.20), transparent 60%),
+      radial-gradient(820px 600px at 102% -4%, rgba(150,47,191,.18), transparent 55%),
+      radial-gradient(760px 720px at 92% 112%, rgba(79,91,213,.16), transparent 55%),
+      #08090d;
+    background-attachment:fixed;
+    -webkit-font-smoothing:antialiased;
+  }
+  ::selection{background:rgba(225,48,108,.35)}
+  ::-webkit-scrollbar{width:11px;height:11px}
+  ::-webkit-scrollbar-thumb{background:rgba(255,255,255,.13);border-radius:99px;border:3px solid transparent;background-clip:content-box}
+  ::-webkit-scrollbar-thumb:hover{background:rgba(255,255,255,.22);background-clip:content-box}
+  a{color:inherit;text-decoration:none}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+  @keyframes shine{to{background-position:200% center}}
+  @keyframes pop{0%{transform:scale(.96);opacity:0}100%{transform:scale(1);opacity:1}}
+
+  /* ---------- 起始 / 教學 ---------- */
+  #onboard{padding:48px 18px 70px;max-width:820px;margin:0 auto;animation:fadeUp .5s ease both}
+  .hero{text-align:center}
+  .logo{
+    display:inline-block;font-size:38px;font-weight:850;letter-spacing:.3px;line-height:1.1;
+    background:linear-gradient(90deg,#feda75,#fa7e1e,#d62976,#962fbf,#4f5bd5,#d62976,#feda75);
+    background-size:200% auto;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+    animation:shine 6s linear infinite;
+    filter:drop-shadow(0 4px 22px rgba(214,41,118,.25));
+  }
+  .sub{color:var(--sub);margin-top:12px;font-size:15.5px;line-height:1.75}
+  .privacy{display:inline-flex;align-items:center;gap:7px;margin-top:18px;font-size:13px;color:#86e3b4;
+    border:1px solid rgba(120,230,170,.25);background:rgba(40,200,130,.08);border-radius:999px;padding:8px 16px;
+    backdrop-filter:blur(6px)}
+
+  .card-glass{background:var(--glass);border:1px solid var(--line);border-radius:20px;
+    backdrop-filter:blur(14px) saturate(125%);-webkit-backdrop-filter:blur(14px) saturate(125%);
+    box-shadow:0 20px 50px rgba(0,0,0,.40), inset 0 1px 0 rgba(255,255,255,.05)}
+  .guide{margin:34px 0 0;padding:26px 28px}
+  .guide h2{margin:0 0 6px;font-size:18px;display:flex;align-items:center;gap:9px}
+  .guide h2 .dot{width:9px;height:9px;border-radius:50%;background:var(--ig)}
+  .guide .tip{color:var(--sub);font-size:13px;margin:0 0 18px;line-height:1.7}
+  ol.steps{margin:0;padding:0;list-style:none;counter-reset:s}
+  ol.steps li{counter-increment:s;position:relative;padding:7px 0 7px 40px;font-size:14.5px;line-height:1.75;border-bottom:1px dashed rgba(255,255,255,.06)}
+  ol.steps li:last-child{border-bottom:none}
+  ol.steps li::before{content:counter(s);position:absolute;left:0;top:7px;width:26px;height:26px;border-radius:50%;
+    background:var(--ig);color:#fff;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;
+    box-shadow:0 4px 12px rgba(214,41,118,.35)}
+  ol.steps b{color:#fff;font-weight:650}
+  .pill{display:inline-block;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.10);
+    border-radius:7px;padding:1px 8px;font-size:12.5px;margin:0 2px;font-family:ui-monospace,Menlo,Consolas,monospace}
+  .warn{margin-top:16px;font-size:13px;color:#f4cd7a;background:rgba(240,180,90,.08);
+    border:1px solid rgba(240,180,90,.22);border-radius:12px;padding:11px 14px;line-height:1.6}
+
+  .seclabel{margin:30px 4px 0;font-size:18px;font-weight:700;display:flex;align-items:center;gap:9px}
+  .seclabel .dot{width:9px;height:9px;border-radius:50%;background:var(--ig)}
+
+  /* ---------- 上傳 ---------- */
+  .drop{margin:16px 0 0;border:1.6px dashed rgba(255,255,255,.16);border-radius:20px;
+    background:var(--glass);padding:38px 22px;text-align:center;cursor:pointer;transition:.18s;
+    backdrop-filter:blur(8px)}
+  .drop:hover,.drop.over{border-color:transparent;background:var(--glass2);
+    box-shadow:0 0 0 1.6px rgba(214,41,118,.55), 0 22px 50px rgba(214,41,118,.18);transform:translateY(-1px)}
+  .drop .ico{width:58px;height:58px;margin:0 auto 12px;border-radius:18px;background:var(--ig);
+    display:flex;align-items:center;justify-content:center;font-size:27px;
+    box-shadow:0 10px 28px rgba(214,41,118,.4)}
+  .drop .big{font-size:16.5px;font-weight:650}
+  .drop .hint{color:var(--sub);font-size:13px;margin-top:7px}
+  .files{margin:14px 0 0;display:flex;flex-direction:column;gap:9px}
+  .frow{display:flex;align-items:center;gap:11px;background:var(--glass);border:1px solid var(--line);
+    border-radius:13px;padding:11px 14px;font-size:13.5px;animation:pop .25s ease both;backdrop-filter:blur(8px)}
+  .frow .tag{font-size:11.5px;padding:3px 10px;border-radius:999px;font-weight:700;flex:0 0 auto}
+  .tag.f{background:rgba(225,48,108,.18);color:#ff9cbb}
+  .tag.r{background:rgba(79,155,240,.18);color:#9fcbff}
+  .tag.x{background:rgba(255,90,90,.15);color:#ff9a9a}
+  .frow .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px}
+  .frow .ct{color:var(--sub);flex:0 0 auto}
+  .go{margin:20px 0 0;display:block;width:100%;padding:15px;border:none;border-radius:15px;
+    font-size:16px;font-weight:750;color:#fff;cursor:pointer;letter-spacing:.5px;
+    background:var(--ig);background-size:160% auto;
+    box-shadow:0 12px 34px rgba(214,41,118,.38);opacity:.45;pointer-events:none;transition:.2s}
+  .go.ready{opacity:1;pointer-events:auto}
+  .go.ready:hover{transform:translateY(-2px);background-position:right center;box-shadow:0 16px 42px rgba(214,41,118,.5)}
+  .err{margin:13px 0 0;color:#ff9a9a;font-size:13.5px;text-align:center;min-height:18px}
+  .foot{text-align:center;color:#6b7280;font-size:12px;line-height:1.7;margin-top:30px}
+
+  /* ---------- 結果 ---------- */
+  #result{display:none}
+  header.bar{position:sticky;top:0;z-index:20;
+    background:rgba(10,11,15,.72);backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%);
+    border-bottom:1px solid var(--line)}
+  .barin{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:13px 18px;max-width:1120px;margin:0 auto}
+  .brand{font-weight:800;font-size:15px;background:var(--ig);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;flex:0 0 auto;margin-right:2px}
+  .tabs{position:relative;display:flex;gap:4px;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:14px;padding:5px}
+  .tab{position:relative;z-index:1;border:none;background:transparent;color:var(--sub);font-size:14px;font-weight:650;
+    padding:9px 16px;border-radius:10px;cursor:pointer;white-space:nowrap;transition:color .2s;display:flex;align-items:center;gap:7px}
+  .tab.active{color:#fff}
+  .tab .n{font-size:12px;font-weight:800;padding:1px 8px;border-radius:999px;background:rgba(255,255,255,.12)}
+  .tab.active .n{background:rgba(255,255,255,.25)}
+  .glider{position:absolute;top:5px;bottom:5px;border-radius:10px;transition:.28s cubic-bezier(.4,0,.2,1);z-index:0;
+    box-shadow:0 6px 18px rgba(0,0,0,.3)}
+  .glider.A{background:linear-gradient(135deg,#f0508a,#d62976)}
+  .glider.B{background:linear-gradient(135deg,#5aa6f5,#3f72e0)}
+  .searchbox{position:relative;flex:1;min-width:160px;display:flex;align-items:center}
+  .searchbox .si{position:absolute;left:14px;width:17px;height:17px;color:#7a818d;pointer-events:none;transition:color .18s}
+  .searchbox:focus-within .si{color:var(--accent)}
+  .search{width:100%;padding:11px 15px 11px 41px;border-radius:12px;border:1px solid var(--line);
+    background:rgba(255,255,255,.05);color:var(--txt);font-size:14.5px;outline:none;transition:.18s;backdrop-filter:blur(6px)}
+  .search::placeholder{color:#7a818d}
+  .search:focus{border-color:rgba(225,48,108,.6);box-shadow:0 0 0 3px rgba(225,48,108,.14)}
+  .reset{border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--sub);border-radius:12px;
+    padding:10px 14px;font-size:13px;cursor:pointer;transition:.18s;flex:0 0 auto}
+  .reset:hover{color:#fff;border-color:rgba(255,255,255,.25);background:rgba(255,255,255,.09)}
+  .lead{max-width:1120px;margin:0 auto;padding:18px 18px 0;color:var(--sub);font-size:13.5px;
+    display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .lead b{color:var(--txt);font-weight:700}
+  .hidechk{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--sub);cursor:pointer;user-select:none;
+    background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:10px;padding:8px 13px;transition:.15s;flex:0 0 auto}
+  .hidechk:hover{color:#fff;border-color:rgba(255,255,255,.22)}
+  .hidechk input{accent-color:#3cc882;width:15px;height:15px;cursor:pointer;margin:0}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(286px,1fr));gap:13px;padding:16px 18px 50px;max-width:1120px;margin:0 auto;animation:fadeUp .35s ease both}
+  a.card{display:flex;align-items:center;gap:14px;background:var(--glass);border:1px solid var(--line);
+    border-radius:17px;padding:13px 15px;transition:transform .16s,box-shadow .16s,border-color .16s;
+    backdrop-filter:blur(10px);position:relative;overflow:hidden}
+  a.card:hover{transform:translateY(-3px);border-color:rgba(225,48,108,.5);
+    box-shadow:0 16px 38px rgba(0,0,0,.4), 0 0 0 1px rgba(225,48,108,.25)}
+  a.card.done{opacity:.5}
+  a.card.done:hover{opacity:.82}
+  .info{flex:1;min-width:0}
+  .status{flex:0 0 auto;display:flex;align-items:center;gap:7px}
+  .status .arrow{opacity:0;color:var(--sub);font-size:16px;transition:opacity .16s}
+  a.card:hover .status .arrow{opacity:.55}
+  a.card.done .status .arrow{display:none}
+  .chk{display:none;align-items:center;gap:5px;font-size:12px;font-weight:700;color:#86e3b4;cursor:pointer;
+    background:rgba(60,200,130,.15);border:1px solid rgba(120,230,170,.32);border-radius:999px;padding:5px 11px;transition:.15s}
+  .chk:hover{background:rgba(255,90,90,.16);border-color:rgba(255,120,120,.4);color:#ffb0b0}
+  .chk:hover .chktxt::after{content:"（取消）"}
+  a.card.done .chk{display:inline-flex}
+  .nme{font-weight:650;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .dt{color:var(--sub);font-size:12px;margin-top:3px}
+  .empty{text-align:center;color:var(--sub);padding:60px 20px;font-size:15px;grid-column:1/-1}
+  .empty .em{font-size:40px;display:block;margin-bottom:10px}
+  footer.rf{text-align:center;color:#6b7280;font-size:12px;padding:0 18px 36px;line-height:1.75}
+</style>
+</head>
+<body>
+
+<!-- ============ 起始 / 教學 ============ -->
+<section id="onboard">
+  <div class="hero">
+    <div class="logo">IG 互追比對工具</div>
+    <div class="sub">上傳你從 Instagram 官方匯出的追蹤與粉絲清單，<br>立刻看出「誰沒回追你」和「你沒回追誰」。</div>
+    <div class="privacy">🔒 100% 在你的瀏覽器運算，檔案不會上傳任何地方（可關掉網路再用）</div>
+  </div>
+
+  <div class="guide card-glass">
+    <h2><span class="dot"></span>先跟 Instagram 要你的清單（JSON 格式）</h2>
+    <p class="tip">IG 不允許別人直接讀你的名單，得由你本人去官方申請匯出。建立後大約幾分鐘～幾小時可在 App 內下載（IG 會通知你）。</p>
+    <ol class="steps">
+      <li>IG App → 你的個人頁 → 右上角 <b>☰</b> → <b>帳號中心 (Accounts Center)</b></li>
+      <li>進 <b>你的資訊和權限</b> → <b>匯出你的資訊</b> → <b>建立匯出檔案</b></li>
+      <li>選擇你的帳號 → <b>匯出到裝置</b></li>
+      <li>自訂資訊：在「聯繫對象」裡勾選 <span class="pill">粉絲和追蹤對象</span></li>
+      <li>日期範圍選 <b>不限</b> → <b>格式務必選 <span class="pill">JSON</span></b>（不要選 HTML）→ <b>建立匯出檔案</b></li>
+      <li>下載完成後解壓縮 zip → 在 <span class="pill">connections/followers_and_following/</span> 裡找到
+        <span class="pill">following.json</span> 和 <span class="pill">followers_1.json</span></li>
+    </ol>
+    <div class="warn">⚠️ 一定要選 <b>JSON</b> 格式。粉絲多的話會有 followers_1、followers_2…，全部一起丟進來即可。</div>
+  </div>
+
+  <div class="seclabel"><span class="dot"></span>把檔案丟進來</div>
+  <div class="drop" id="drop">
+    <div class="ico">📂</div>
+    <div class="big">拖曳 following.json 與 followers.json 到這裡</div>
+    <div class="hint">或點此選擇檔案 · 可一次多選 · 只接受 .json</div>
+    <input type="file" id="file" accept=".json,application/json" multiple hidden>
+  </div>
+  <div class="files" id="files"></div>
+  <div class="err" id="err"></div>
+  <button class="go" id="go">開始比對 →</button>
+  <div class="foot">本工具不需登入、不會動到你的帳號、也不會退追任何人；只是把兩份名單做交叉比對而已。</div>
+</section>
+
+<!-- ============ 結果 ============ -->
+<section id="result">
+  <header class="bar">
+    <div class="barin">
+      <span class="brand">IG 互追</span>
+      <div class="tabs" id="tabs">
+        <span class="glider A" id="glider"></span>
+        <button class="tab active" id="tabA" onclick="switchTab('A')">沒回追你<span class="n" id="cntA">0</span></button>
+        <button class="tab" id="tabB" onclick="switchTab('B')">你沒回追<span class="n" id="cntB">0</span></button>
+      </div>
+      <div class="searchbox">
+        <svg class="si" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><path d="M21 21l-4.3-4.3"></path></svg>
+        <input class="search" id="q" placeholder="搜尋帳號名稱…" autocomplete="off">
+      </div>
+      <button class="reset" onclick="backToUpload()">↺ 重新上傳</button>
+    </div>
+  </header>
+  <div class="lead">
+    <span id="leadtxt"></span>
+    <label class="hidechk"><input type="checkbox" id="hideDone">只看未確認</label>
+  </div>
+  <div class="grid" id="grid"></div>
+  <footer class="rf">帳號就是 IG 上的唯一身分 · 點任一張卡片在新分頁開啟對方主頁<br>若對方已刪號或被封，IG 會顯示「無法使用這個頁面」</footer>
+</section>
+
+<script>
+//============ 解析 IG 匯出檔 ============
+function extractEntries(json){
+  let arr=null;
+  if(Array.isArray(json)) arr=json;
+  else if(json && typeof json==='object'){
+    if(Array.isArray(json.relationships_following)) arr=json.relationships_following;
+    else if(Array.isArray(json.relationships_followers)) arr=json.relationships_followers;
+    else { for(const k in json){ if(Array.isArray(json[k])){ arr=json[k]; break; } } }
+  }
+  if(!arr) return [];
+  const out=[];
+  for(const e of arr){
+    if(!e) continue;
+    const sld=e.string_list_data||[];
+    const it=sld[0]||{};
+    let u=(e.title&&e.title.trim())?e.title.trim():(it.value||'').trim();
+    if(!u && it.href){ const m=it.href.match(/instagram\.com\/(?:_u\/)?([^\/?]+)/i); if(m) u=m[1]; }
+    if(!u) continue;
+    out.push({u:u, t:it.timestamp||0});
+  }
+  return out;
+}
+function classify(name, json){
+  if(json && json.relationships_following) return 'following';
+  if(json && json.relationships_followers) return 'followers';
+  const fn=(name||'').toLowerCase();
+  if(fn.includes('following')) return 'following';
+  if(fn.includes('follower')) return 'followers';
+  if(Array.isArray(json)) return 'followers';
+  return 'unknown';
+}
+
+//============ 上傳處理 ============
+const state={ following:null, followers:[] };
+const dropEl=document.getElementById('drop');
+const fileEl=document.getElementById('file');
+const filesEl=document.getElementById('files');
+const errEl=document.getElementById('err');
+const goEl=document.getElementById('go');
+
+dropEl.addEventListener('click',()=>fileEl.click());
+fileEl.addEventListener('change',e=>handleFiles(e.target.files));
+;['dragover','dragenter'].forEach(ev=>dropEl.addEventListener(ev,e=>{e.preventDefault();dropEl.classList.add('over')}));
+;['dragleave','drop'].forEach(ev=>dropEl.addEventListener(ev,e=>{e.preventDefault();dropEl.classList.remove('over')}));
+dropEl.addEventListener('drop',e=>{ if(e.dataTransfer.files) handleFiles(e.dataTransfer.files); });
+
+function handleFiles(list){
+  errEl.textContent='';
+  const arr=Array.from(list).filter(f=>f.name.toLowerCase().endsWith('.json'));
+  if(!arr.length){ errEl.textContent='請選擇 .json 檔（記得在 IG 匯出時選 JSON 格式，不是 HTML）'; return; }
+  let pending=arr.length;
+  arr.forEach(f=>{
+    const r=new FileReader();
+    r.onload=()=>{
+      let json;
+      try{ json=JSON.parse(r.result); }
+      catch(_){ addFileRow(f.name,'x','檔案不是有效的 JSON'); if(--pending===0) refresh(); return; }
+      const kind=classify(f.name,json);
+      const entries=extractEntries(json);
+      if(kind==='following'){ state.following={name:f.name,entries}; addFileRow(f.name,'f',entries.length+' 筆追蹤中'); }
+      else if(kind==='followers'){ state.followers.push({name:f.name,entries}); addFileRow(f.name,'r',entries.length+' 筆粉絲'); }
+      else { addFileRow(f.name,'x','無法辨識（不是 following/followers 檔）'); }
+      if(--pending===0) refresh();
+    };
+    r.readAsText(f);
+  });
+}
+function addFileRow(name,cls,count){
+  const labels={f:'追蹤中',r:'粉絲',x:'略過'};
+  const div=document.createElement('div');
+  div.className='frow';
+  div.innerHTML='<span class="tag '+cls+'">'+labels[cls]+'</span><span class="nm">'+name+'</span><span class="ct">'+count+'</span>';
+  filesEl.appendChild(div);
+}
+function refresh(){
+  const hasF=!!state.following, hasR=state.followers.length>0;
+  if(hasF&&hasR){ goEl.classList.add('ready'); errEl.textContent=''; }
+  else{
+    goEl.classList.remove('ready');
+    if(!hasF&&hasR) errEl.textContent='還缺「following.json」（你追蹤中的人）';
+    else if(hasF&&!hasR) errEl.textContent='還缺「followers.json」（你的粉絲）';
+  }
+}
+
+//============ 比對與渲染 ============
+let DATA={A:[],B:[]}, current='A';
+// 已確認名單（記在這台瀏覽器，下次打開還在）
+const CONFIRMED=new Set(JSON.parse(localStorage.getItem('ig_confirmed')||'[]'));
+function saveConfirmed(){ try{ localStorage.setItem('ig_confirmed', JSON.stringify([...CONFIRMED])); }catch(_){} }
+function isDone(u){ return CONFIRMED.has(u.toLowerCase()); }
+function setDone(u,v){ const k=u.toLowerCase(); if(v) CONFIRMED.add(k); else CONFIRMED.delete(k); saveConfirmed(); }
+function fmt(ts){ if(!ts) return ''; const d=new Date(ts*1000); const p=n=>String(n).padStart(2,'0'); return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate()); }
+
+goEl.addEventListener('click',compute);
+function compute(){
+  const fo=state.following.entries;
+  const fa=[]; state.followers.forEach(x=>fa.push(...x.entries));
+  const dedup=m=>{const s=new Map();m.forEach(e=>{const k=e.u.toLowerCase(); if(!s.has(k)||e.t>s.get(k).t) s.set(k,e);});return [...s.values()];};
+  const following=dedup(fo), followers=dedup(fa);
+  const foSet=new Set(following.map(e=>e.u.toLowerCase()));
+  const faSet=new Set(followers.map(e=>e.u.toLowerCase()));
+  DATA.A=following.filter(e=>!faSet.has(e.u.toLowerCase())).sort((a,b)=>b.t-a.t);
+  DATA.B=followers.filter(e=>!foSet.has(e.u.toLowerCase())).sort((a,b)=>b.t-a.t);
+  document.getElementById('cntA').textContent=DATA.A.length;
+  document.getElementById('cntB').textContent=DATA.B.length;
+  document.getElementById('onboard').style.display='none';
+  document.getElementById('result').style.display='block';
+  document.getElementById('q').value='';
+  switchTab('A');
+  window.scrollTo(0,0);
+}
+function moveGlider(t){
+  const glider=document.getElementById('glider');
+  const btn=document.getElementById('tab'+t);
+  glider.className='glider '+t;
+  glider.style.left=btn.offsetLeft+'px';
+  glider.style.width=btn.offsetWidth+'px';
+}
+function switchTab(t){
+  current=t;
+  document.getElementById('tabA').classList.toggle('active',t==='A');
+  document.getElementById('tabB').classList.toggle('active',t==='B');
+  document.documentElement.style.setProperty('--accent', t==='A'?'var(--pink)':'var(--blue)');
+  moveGlider(t);
+  render();
+}
+function leadText(){
+  const k=document.getElementById('q').value.trim().toLowerCase();
+  const total=DATA[current].length;
+  const done=DATA[current].filter(p=>isDone(p.u)).length;
+  const base = current==='A'
+    ? '你追蹤了、但<b>對方沒有回追你</b>的有 <b>'+total+'</b> 人'
+    : '對方追蹤你、但<b>你還沒回追</b>的有 <b>'+total+'</b> 人';
+  document.getElementById('leadtxt').innerHTML = base + ' · 已確認 <b>'+done+'</b> 人';
+}
+function render(){
+  const grid=document.getElementById('grid');
+  const k=document.getElementById('q').value.trim().toLowerCase();
+  const hideDone=document.getElementById('hideDone').checked;
+  let list=DATA[current];
+  if(k) list=list.filter(p=>p.u.toLowerCase().includes(k));
+  if(hideDone) list=list.filter(p=>!isDone(p.u));
+  leadText();
+  grid.style.animation='none'; grid.offsetHeight; grid.style.animation='';
+  grid.innerHTML='';
+  if(!list.length){
+    const allDone = hideDone && DATA[current].length>0 && DATA[current].every(p=>isDone(p.u));
+    const em = k?'🔍':(allDone?'✅':'🎉');
+    const msg = k?'找不到符合的人':(allDone?'這個清單你都確認完了！':'這個清單是空的');
+    grid.innerHTML='<div class="empty"><span class="em">'+em+'</span>'+msg+'</div>'; return;
+  }
+  const frag=document.createDocumentFragment();
+  for(const p of list){
+    const a=document.createElement('a');
+    a.className='card'+(isDone(p.u)?' done':'');
+    a.href='https://www.instagram.com/'+encodeURIComponent(p.u); a.target='_blank'; a.rel='noopener';
+    const since = current==='A' ? ('你在 '+fmt(p.t)+' 追蹤') : ('對方在 '+fmt(p.t)+' 追蹤你');
+    a.innerHTML='<div class="info"><div class="nme">'+p.u+'</div>'+(p.t?'<div class="dt">'+since+'</div>':'')+'</div>'
+      +'<span class="status"><span class="arrow">↗</span>'
+      +'<span class="chk">✓ <span class="chktxt">已確認</span></span></span>';
+    a.addEventListener('click',(e)=>{
+      if(e.target.closest('.chk')){            // 點綠徽章＝取消確認，不開連結
+        e.preventDefault();
+        setDone(p.u,false); a.classList.remove('done'); leadText();
+        if(hideDone) render();
+        return;
+      }
+      // 點卡片其他地方＝開對方 IG（預設行為）＋ 標記已確認
+      if(!isDone(p.u)){ setDone(p.u,true); a.classList.add('done'); leadText(); if(hideDone) render(); }
+    });
+    frag.appendChild(a);
+  }
+  grid.appendChild(frag);
+}
+document.getElementById('q').addEventListener('input',render);
+document.getElementById('hideDone').addEventListener('change',render);
+window.addEventListener('resize',()=>{ if(document.getElementById('result').style.display==='block') moveGlider(current); });
+function backToUpload(){
+  state.following=null; state.followers=[]; filesEl.innerHTML=''; errEl.textContent='';
+  goEl.classList.remove('ready'); fileEl.value='';
+  document.getElementById('result').style.display='none';
+  document.getElementById('onboard').style.display='block';
+  window.scrollTo(0,0);
+}
+</script>
+</body>
+</html>
